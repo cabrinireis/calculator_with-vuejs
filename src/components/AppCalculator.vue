@@ -7,7 +7,12 @@
         <span class="window-dot window-dot--green"></span>
       </header>
 
-      <div class="display" aria-live="polite">{{ formattedDisplay }}</div>
+      <div class="display" aria-live="polite">
+        <div class="expression" :class="{ 'expression--result': expression && !operator }">
+          {{ formattedExpression }}
+        </div>
+        <div v-if="!operator" class="display-value">{{ formattedDisplay }}</div>
+      </div>
 
       <div class="keypad">
         <button
@@ -30,6 +35,7 @@ export default {
   data() {
     return {
       display: '0',
+      expression: '',
       value: null,
       operator: null,
       waiting: false,
@@ -67,6 +73,9 @@ export default {
     }
   },
   computed: {
+    formattedExpression() {
+      return this.expression.replace(/\./g, ',')
+    },
     formattedDisplay() {
       return this.display.replace('.', ',')
     }
@@ -80,6 +89,7 @@ export default {
   methods: {
     reset() {
       this.display = '0'
+      this.expression = ''
       this.value = null
       this.operator = null
       this.waiting = false
@@ -96,37 +106,51 @@ export default {
       if (label === 'C') return this.reset()
       if (label === '±') {
         this.display = String(Number(this.display) * -1)
+        this.updateExpression()
         return
       }
       if (label === '%') {
         this.display = String(Number(this.display) / 100)
+        this.updateExpression()
         return
       }
       if (/^\d$/.test(label)) {
         if (this.waiting) {
           this.display = label
           this.waiting = false
+          if (!this.operator) this.expression = ''
         } else {
           this.display = this.display === '0' ? label : this.display + label
         }
+        this.updateExpression()
         return
       }
       if (label === ',' && !this.display.includes('.')) {
         this.display += '.'
+        this.updateExpression()
         return
       }
       if (['÷', '×', '−', '+'].includes(label)) {
         this.value = Number(this.display)
         this.operator = label === '−' ? '-' : label
+        this.expression = `${this.display}${label}`
         this.waiting = true
         return
       }
       if (label === '=' && this.operator) {
+        const operatorSymbol = this.operator === '-' ? '−' : this.operator
+        this.expression = `${this.value}${operatorSymbol}${this.display}`
         const result = this.calculate(this.value, Number(this.display))
         this.display = result === null ? 'Não é possível dividir por zero' : String(result)
         this.value = null
         this.operator = null
         this.waiting = true
+      }
+    },
+    updateExpression() {
+      if (this.operator && !this.waiting) {
+        const operatorSymbol = this.operator === '-' ? '−' : this.operator
+        this.expression = `${this.value}${operatorSymbol}${this.display}`
       }
     },
     keydown(event) {
