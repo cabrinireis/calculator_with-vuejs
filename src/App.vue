@@ -1,23 +1,22 @@
 <template>
   <div id="app">
-    <calculadora />
+    <AppCalculator />
   </div>
 </template>
 
 <script>
-import Calculadora from './components/Calculadora.vue'
+import AppCalculator from './components/AppCalculator.vue'
 
 export default {
   name: 'App',
   components: {
-    Calculadora
+    AppCalculator
   }
 }
 </script>
 
 <style lang="scss">
 #app {
-height: 100vh;
-margin: auto;
+  min-height: 100vh;
 }
 </style>
